@@ -193,16 +193,35 @@ $("refresh").addEventListener("click", async () => {
   finally { $("refresh").disabled = false; }
 });
 $("logout").addEventListener("click", closePlan);
+
+// Einladungslinks verwenden einen URL-Fragmentparameter (#code=...).
+// Er wird nicht an den GitHub-Pages-Webserver gesendet.
+function readInvitationLink() {
+  const params = new URLSearchParams(location.hash.slice(1));
+  if (!params.has("code")) return null;
+  const code = (params.get("code") || "").trim();
+  // Den Code nach dem Einlesen aus der sichtbaren URL entfernen.
+  try { history.replaceState(null, "", location.pathname + location.search); } catch {}
+  return code;
+}
+
+const linkCode = readInvitationLink();
 if (demo) {
   model = structuredClone(demoData);
   openPlan();
 } else if (!ready) {
   setStatus("access-status", "Der gemeinsame Plan wird gerade eingerichtet.", "error");
 } else {
-  let saved = "";
-  try { saved = sessionStorage.getItem("meal-access-code") || ""; } catch {}
-  if (saved) {
-    $("code").value = saved;
+  let initialCode = "";
+  if (linkCode !== null) {
+    // Ein expliziter Einladungslink hat Vorrang vor früheren Anmeldungen.
+    try { sessionStorage.removeItem("meal-access-code"); } catch {}
+    initialCode = linkCode;
+  } else {
+    try { initialCode = sessionStorage.getItem("meal-access-code") || ""; } catch {}
+  }
+  if (initialCode) {
+    $("code").value = initialCode;
     $("access-form").requestSubmit();
   }
 }
