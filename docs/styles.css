@@ -83,3 +83,14 @@ footer { margin:32px 0 44px; text-align:center; color:var(--muted); font-size:14
 #reminder-contact .fineprint { margin:8px 0 0; }
 
 .checkbox-label span { color:var(--ink); }
+
+/* Rezeptdatei: nur bei eingetragenem Dateinamen sichtbar. */
+.recipe-link {
+  display:inline-flex; align-items:center; min-height:40px;
+  margin-top:5px; padding:4px 0;
+  color:var(--green-dark); font-size:14px; font-weight:650;
+  text-decoration:underline; text-underline-offset:3px;
+  overflow-wrap:anywhere;
+}
+.recipe-link:hover { color:var(--terracotta); }
+.recipe-link:focus-visible { outline:3px solid #b4c6b3; outline-offset:3px; border-radius:3px; }

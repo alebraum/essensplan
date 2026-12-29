@@ -47,6 +47,21 @@ function fragmentText(tag, className, value) {
   elem.textContent = value;
   return elem;
 }
+// Die Datenbank liefert nur Dateinamen, niemals beliebige externe URLs.
+function recipeLink(filename, title) {
+  if (typeof filename !== "string" ||
+      filename !== filename.trim() ||
+      !/^[A-Za-z0-9][A-Za-z0-9_-]{0,119}\.(?:pdf|png|jpe?g)$/i.test(filename)) return null;
+  const format = filename.slice(filename.lastIndexOf(".") + 1).toUpperCase();
+  const link = fragmentText("a", "recipe-link", "Rezept als " + format + " öffnen ↗");
+  // Relativ zum Projektpfad: funktioniert auch in GitHub-Pages-Unterverzeichnissen.
+  link.href = "./rezepte/" + encodeURIComponent(filename);
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  link.referrerPolicy = "no-referrer";
+  link.setAttribute("aria-label", "Rezept für " + title + " als " + format + " öffnen (neuer Tab)");
+  return link;
+}
 function render() {
   $("intro").textContent = model.intro || "";
   const wishes = $("wishes-list");
@@ -57,6 +72,8 @@ function render() {
     content.className = "wish-text";
     content.append(fragmentText("p", "wish-title", wish.title));
     content.append(fragmentText("p", "wish-detail", wish.detail));
+    const recipe = recipeLink(wish.recipe_file ?? wish.recipe_pdf, wish.title);
+    if (recipe) content.append(recipe);
     item.append(content);
     wishes.append(item);
   }
