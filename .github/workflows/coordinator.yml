@@ -1,0 +1,60 @@
+name: Essenskoordinator
+
+on:
+  schedule:
+    - cron: '17 8,16 * * *'
+      timezone: Europe/Berlin
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'dry-run = nur prüfen; test-owner = Testmail an dich; send = echter Versand'
+        type: choice
+        options:
+          - dry-run
+          - test-owner
+          - send
+        default: dry-run
+
+permissions:
+  contents: read
+
+concurrency:
+  group: meal-coordinator
+  cancel-in-progress: false
+
+jobs:
+  coordinate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Erinnerung und Übersicht vorbereiten
+        env:
+          REQUESTED_MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode || 'scheduled' }}
+          MEAL_AUTOMATION_ENABLED: ${{ vars.MEAL_AUTOMATION_ENABLED }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+          MEAL_AGENT_TOKEN: ${{ secrets.MEAL_AGENT_TOKEN }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_SECURITY: ${{ secrets.SMTP_SECURITY }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          SMTP_FROM: ${{ secrets.SMTP_FROM }}
+          OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
+        run: |
+          mode="$REQUESTED_MODE"
+          if [ "$mode" = "scheduled" ]; then
+            if [ "$MEAL_AUTOMATION_ENABLED" = "true" ]; then
+              mode="send"
+            else
+              echo "Automatischer Versand noch nicht freigeschaltet."
+              exit 0
+            fi
+          fi
+          python agent.py --mode "$mode"
