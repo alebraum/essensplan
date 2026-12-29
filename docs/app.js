@@ -101,6 +101,7 @@ function closePlan() {
   $("logout").hidden = true;
   $("code").value = "";
   $("contribution-form").reset();
+  syncReminderFields();
   setStatus("access-status", "");
   setStatus("form-status", "");
   setStatus("list-status", "");
@@ -152,10 +153,24 @@ $("access-form").addEventListener("submit", async e => {
   } catch (error) { setStatus("access-status", errorText(error), "error"); }
   finally { button.disabled = false; }
 });
+// Das freiwillige E-Mail-Feld wird nur bei ausdrücklicher Auswahl verwendet.
+function syncReminderFields() {
+  const wantsReminder = $("reminder-consent").checked;
+  $("reminder-contact").hidden = !wantsReminder;
+  $("reminder-email").disabled = !wantsReminder;
+  $("reminder-email").required = wantsReminder;
+  $("date").required = wantsReminder;
+  if (!wantsReminder) $("reminder-email").value = "";
+}
+$("reminder-consent").addEventListener("change", syncReminderFields);
+syncReminderFields();
+
 $("contribution-form").addEventListener("submit", async e => {
   e.preventDefault();
   const form = e.currentTarget;
   const fields = new FormData(form);
+  const wantsReminder = $("reminder-consent").checked;
+  const reminderEmail = wantsReminder ? String(fields.get("reminder-email") || "").trim() : null;
   const item = {
     given_name: String(fields.get("name") || "").trim(),
     dish: String(fields.get("dish") || "").trim(),
@@ -167,6 +182,10 @@ $("contribution-form").addEventListener("submit", async e => {
     setStatus("form-status", "Bitte gib deinen Vornamen und ein Gericht ein.", "error");
     return;
   }
+  if (wantsReminder && (!item.meal_date || !reminderEmail)) {
+    setStatus("form-status", "Für eine E-Mail-Erinnerung benötigen wir ein Datum und deine E-Mail-Adresse.", "error");
+    return;
+  }
   const button = form.querySelector("button[type=submit]");
   button.disabled = true;
   setStatus("form-status", "Beitrag wird eingetragen …");
@@ -174,12 +193,14 @@ $("contribution-form").addEventListener("submit", async e => {
     if (demo) {
       model.contributions.push({ ...item, created_at:new Date().toISOString() });
     } else {
-      const updated = await rpc("meal_add", { p_code:accessCode, p_given_name:item.given_name, p_dish:item.dish,
-        p_meal_date:item.meal_date, p_portions:item.portions, p_message:item.message });
+      const updated = await rpc("meal_add_with_reminder", { p_code:accessCode, p_given_name:item.given_name, p_dish:item.dish,
+        p_meal_date:item.meal_date, p_portions:item.portions, p_message:item.message,
+        p_reminder_email:reminderEmail, p_reminder_consent:wantsReminder });
       if (!updated || !Array.isArray(updated.wishes) || !Array.isArray(updated.contributions)) throw new Error("Ungültige Antwort");
       model = updated;
     }
     form.reset();
+    syncReminderFields();
     render();
     setStatus("form-status", demo ? "In der Vorschau eingetragen – nicht dauerhaft gespeichert." : "Danke! Dein Essensbeitrag ist eingetragen.", "success");
   } catch (error) { setStatus("form-status", errorText(error), "error"); }

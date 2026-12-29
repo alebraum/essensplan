@@ -67,7 +67,18 @@
             </div>
             <label for="message">Anmerkung (optional)</label>
             <textarea id="message" name="message" rows="2" placeholder="z. B. lässt sich gut einfrieren" maxlength="400"></textarea>
-            <p class="fineprint">Dein Vorname und dein Beitrag sind für alle mit Einladungscode sichtbar.</p>
+            <div class="reminder-option">
+              <label class="checkbox-label" for="reminder-consent">
+                <input id="reminder-consent" name="reminder-consent" type="checkbox">
+                <span>Ich möchte zwei Tage vor meinem Kochtermin per E-Mail erinnert werden.</span>
+              </label>
+              <div id="reminder-contact" hidden>
+                <label for="reminder-email">E-Mail-Adresse</label>
+                <input id="reminder-email" name="reminder-email" type="email" placeholder="name@beispiel.de" autocomplete="email" maxlength="254" disabled>
+                <p class="fineprint">Bitte verwende deine eigene Adresse und gib oben ein Datum an. Deine E-Mail-Adresse ist nur für die Organisation und den Erinnerungsversand bestimmt, nicht für andere Gäste sichtbar.</p>
+              </div>
+            </div>
+            <p class="fineprint">Dein Vorname und dein Beitrag sind für alle mit Einladungscode sichtbar. Wenn du eine Erinnerung nicht mehr möchtest, sag uns Bescheid.</p>
             <button type="submit" class="primary full">Essensbeitrag eintragen</button>
             <p id="form-status" role="status" aria-live="polite" class="status"></p>
           </form>
