@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#f6f4ee">
+  <title>Ein Topf voll Liebe</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="config.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="shell header-inner">
+      <a href="./" class="brand">Ein Topf voll Liebe<span>.</span></a>
+      <button id="logout" class="quiet" type="button" hidden>Abmelden</button>
+    </div>
+  </header>
+  <main class="shell">
+    <section id="access" class="access card">
+      <p class="eyebrow">Essensplan</p>
+      <h1>Schön, dass du da bist.</h1>
+      <p>Hier koordinieren wir unsere Essensbeiträge. Öffne den gemeinsamen Plan mit dem Einladungscode, den du von uns bekommen hast.</p>
+      <form id="access-form">
+        <label for="code">Einladungscode</label>
+        <div class="access-line">
+          <input id="code" name="code" type="password" placeholder="Einladungscode eingeben" autocomplete="off" required maxlength="200">
+          <button type="submit" class="primary">Öffnen</button>
+        </div>
+        <p id="access-status" class="status" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+    <div id="plan" hidden>
+      <aside id="demo-notice" class="notice" hidden>Vorschau mit Beispieldaten – Einträge werden nur vorübergehend angezeigt, nicht gemeinsam gespeichert.</aside>
+      <section class="hero">
+        <div class="hero-mark" aria-hidden="true">♥</div>
+        <p class="eyebrow">Gemeinsam für unser Wochenbett</p>
+        <h1>Kochen ist Liebe.</h1>
+        <p id="intro"></p>
+      </section>
+      <div class="layout">
+        <section class="card wishes" aria-labelledby="wishes-heading">
+          <div class="section-top">
+            <h2 id="wishes-heading">Darüber würden wir uns freuen</h2>
+          </div>
+          <ul id="wishes-list" class="wishes-list"></ul>
+          <p id="notes" class="notes" hidden></p>
+        </section>
+        <section class="card contribute" aria-labelledby="contribute-heading">
+          <h2 id="contribute-heading">Ich würde gerne kochen</h2>
+          <p class="subtle">Trag einfach dein Gericht ein. Ein Termin ist auch später möglich.</p>
+          <form id="contribution-form">
+            <label for="name">Dein Vorname <span>*</span></label>
+            <input id="name" name="name" placeholder="z. B. Anna" autocomplete="given-name" required maxlength="60">
+            <label for="dish">Was würdest du kochen? <span>*</span></label>
+            <input id="dish" name="dish" placeholder="z. B. Gemüselasagne" required maxlength="150">
+            <div class="two-fields">
+              <div>
+                <label for="date">Datum (optional)</label>
+                <input id="date" name="date" type="date">
+              </div>
+              <div>
+                <label for="portions">Portionen (optional)</label>
+                <input id="portions" name="portions" type="number" inputmode="numeric" min="1" max="30" placeholder="z. B. 4">
+              </div>
+            </div>
+            <label for="message">Anmerkung (optional)</label>
+            <textarea id="message" name="message" rows="2" placeholder="z. B. lässt sich gut einfrieren" maxlength="400"></textarea>
+            <p class="fineprint">Dein Vorname und dein Beitrag sind für alle mit Einladungscode sichtbar.</p>
+            <button type="submit" class="primary full">Essensbeitrag eintragen</button>
+            <p id="form-status" role="status" aria-live="polite" class="status"></p>
+          </form>
+        </section>
+        <section class="card contributions" aria-labelledby="contributions-heading">
+          <div class="section-top">
+            <div>
+              <h2 id="contributions-heading">Das ist schon geplant</h2>
+              <p id="count" class="subtle"></p>
+            </div>
+            <button type="button" id="refresh" class="quiet">Aktualisieren</button>
+          </div>
+          <div id="contribution-list" class="contribution-list" aria-live="polite"></div>
+          <p id="list-status" class="status" role="status"></p>
+        </section>
+      </div>
+      <footer>Danke, dass ihr uns in dieser besonderen Zeit unterstützt.</footer>
+    </div>
+  </main>
+  <noscript>Bitte aktiviere JavaScript, um den Essensplan zu öffnen.</noscript>
+</body>
+</html>
